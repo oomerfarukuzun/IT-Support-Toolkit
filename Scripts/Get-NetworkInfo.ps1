@@ -13,7 +13,11 @@ Write-Host "`n=== DNS SERVERS ===" -ForegroundColor Cyan
 Get-DnsClientServerAddress -AddressFamily IPv4
 
 Write-Host "`n=== INTERNET CONNECTIVITY ===" -ForegroundColor Cyan
-Test-Connection -ComputerName 1.1.1.1 -Count 4
+$target = Read-Host "Enter an IP address or hostname to test"
+
+if (-not [string]::IsNullOrWhiteSpace($target)) {
+    Test-Connection -ComputerName $target -Count 4
+}
 
 Write-Host "`n=== DNS RESOLUTION ===" -ForegroundColor Cyan
 Resolve-DnsName example.com -ErrorAction Continue
