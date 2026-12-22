@@ -1,0 +1,39 @@
+# Windows system files
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.bak
+
+# Temporary files
+*.tmp
+*.temp
+
+# Logs and diagnostic reports
+*.log
+*.csv
+battery-report.html
+Reports/
+Logs/
+Output/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# PowerShell local settings
+*.local.ps1
+
+# Build and test output
+dist/
+build/
+coverage/
+TestResults/
