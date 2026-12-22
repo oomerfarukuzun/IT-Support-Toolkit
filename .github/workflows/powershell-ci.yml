@@ -1,0 +1,68 @@
+name: PowerShell CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: PowerShell Code Validation
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate PowerShell syntax
+        shell: powershell
+        run: |
+          $failed = $false
+
+          Get-ChildItem -Path ./Scripts -Filter *.ps1 -Recurse |
+            ForEach-Object {
+              $tokens = $null
+              $errors = $null
+
+              [System.Management.Automation.Language.Parser]::ParseFile(
+                $_.FullName,
+                [ref]$tokens,
+                [ref]$errors
+              ) | Out-Null
+
+              if ($errors.Count -gt 0) {
+                Write-Host "FAILED: $($_.Name)"
+                $errors | ForEach-Object {
+                  Write-Host $_.Message
+                }
+                $failed = $true
+              } else {
+                Write-Host "PASSED: $($_.Name)"
+              }
+            }
+
+          if ($failed) {
+            exit 1
+          }
+
+      - name: Install PSScriptAnalyzer
+        shell: powershell
+        run: |
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+
+      - name: Analyze PowerShell scripts
+        shell: powershell
+        run: |
+          $results = Invoke-ScriptAnalyzer -Path ./Scripts -Recurse -Severity Error
+
+          if ($results) {
+            $results | Format-Table -AutoSize
+            exit 1
+          }
+
+          Write-Host "PowerShell analysis completed successfully."
